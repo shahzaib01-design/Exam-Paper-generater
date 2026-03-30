@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>ExamGen AI</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: #0B1C2D;
+      color: white;
+      margin: 0;
+      padding: 0;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 50px auto;
+      background: #F4F6F9;
+      color: #1A1A1A;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0px 10px 30px rgba(0,0,0,0.3);
+    }
+
+    h1 {
+      text-align: center;
+      color: #0B1C2D;
+    }
+
+    label {
+      font-weight: 600;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0 20px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      background: #C6A75E;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: #a88c4a;
+    }
+
+    .output {
+      margin-top: 20px;
+      padding: 15px;
+      background: white;
+      border-radius: 10px;
+    }
+
+    .title {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #C6A75E;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <h1>🎓 ExamGen AI</h1>
+  <p class="title">Intelligent Exam Paper Generator</p>
+
+  <label>Subject</label>
+  <input type="text" id="subject" placeholder="Enter subject">
+
+  <label>Topic</label>
+  <input type="text" id="topic" placeholder="Enter topic">
+
+  <label>Difficulty</label>
+  <select id="difficulty">
+    <option>Easy</option>
+    <option>Medium</option>
+    <option>Hard</option>
+  </select>
+
+  <button onclick="generate()">✨ Generate Exam Paper</button>
+
+  <div class="output" id="output"></div>
+
+</div>
+
+<script>
+function generate() {
+  let subject = document.getElementById("subject").value;
+  let topic = document.getElementById("topic").value;
+  let difficulty = document.getElementById("difficulty").value;
+
+  let paper = `
+  <h2>${subject} Exam</h2>
+  <p><strong>Topic:</strong> ${topic}</p>
+  <p><strong>Difficulty:</strong> ${difficulty}</p>
+
+  <h3>Section A - MCQs</h3>
+  1. What is ${topic}?<br>
+  A) Option 1<br>
+  B) Option 2<br>
+  C) Option 3<br>
+  D) Option 4<br><br>
+
+  <h3>Section B - Short Questions</h3>
+  1. Explain ${topic} in short.<br><br>
+
+  <h3>Section C - Long Questions</h3>
+  1. Describe ${topic} in detail.<br><br>
+
+  <h3>Answer Key</h3>
+  1. A
+  `;
+
+  document.getElementById("output").innerHTML = paper;
+}
+</script>
+
+</body>
+</html>

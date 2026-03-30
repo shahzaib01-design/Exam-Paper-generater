@@ -1,0 +1,1588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ExamGen AI – Intelligent Exam Paper Generator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --navy: #0B1C2D;
+            --navy-light: #132738;
+            --gold: #C6A75E;
+            --gold-light: #D4BC7A;
+            --gold-dark: #A88D4A;
+            --gray-bg: #F4F6F9;
+            --gray-100: #E8ECF1;
+            --gray-200: #D1D7E0;
+            --charcoal: #1A1A1A;
+            --charcoal-light: #333333;
+        }
+
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .font-display {
+            font-family: 'Playfair Display', serif;
+        }
+
+        body {
+            background: var(--gray-bg);
+            color: var(--charcoal);
+        }
+
+        .bg-navy { background: var(--navy); }
+        .bg-navy-light { background: var(--navy-light); }
+        .bg-gold { background: var(--gold); }
+        .bg-gray-custom { background: var(--gray-bg); }
+        .text-navy { color: var(--navy); }
+        .text-gold { color: var(--gold); }
+        .text-charcoal { color: var(--charcoal); }
+        .border-gold { border-color: var(--gold); }
+        .border-navy { border-color: var(--navy); }
+
+        .gradient-hero {
+            background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 50%, #1a3a52 100%);
+        }
+
+        .gradient-gold {
+            background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 100%);
+        }
+
+        .card-shadow {
+            box-shadow: 0 4px 20px rgba(11, 28, 45, 0.08), 0 1px 3px rgba(11, 28, 45, 0.05);
+        }
+
+        .card-shadow-hover:hover {
+            box-shadow: 0 12px 40px rgba(11, 28, 45, 0.12), 0 4px 12px rgba(11, 28, 45, 0.08);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dark) 100%);
+            color: var(--navy);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(198, 167, 94, 0.35);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 2px solid var(--gold);
+            color: var(--gold);
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary:hover {
+            background: var(--gold);
+            color: var(--navy);
+        }
+
+        .input-field {
+            background: white;
+            border: 2px solid var(--gray-200);
+            transition: all 0.2s ease;
+        }
+
+        .input-field:focus {
+            border-color: var(--gold);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(198, 167, 94, 0.15);
+        }
+
+        .step-indicator {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .step-indicator.active {
+            background: var(--gold);
+            color: var(--navy);
+            transform: scale(1.1);
+        }
+
+        .step-indicator.completed {
+            background: var(--navy);
+            color: var(--gold);
+        }
+
+        .step-line {
+            background: var(--gray-200);
+            transition: all 0.5s ease;
+        }
+
+        .step-line.active {
+            background: linear-gradient(90deg, var(--gold) 0%, var(--gray-200) 100%);
+        }
+
+        .step-line.completed {
+            background: var(--gold);
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+
+        .animate-fade-in-up {
+            animation: fadeInUp 0.6s ease forwards;
+        }
+
+        .animate-fade-in {
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        .animate-slide-in {
+            animation: slideInRight 0.5s ease forwards;
+        }
+
+        .animate-pulse-custom {
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .shimmer {
+            background: linear-gradient(90deg, var(--gray-100) 25%, var(--gray-bg) 50%, var(--gray-100) 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+        }
+
+        [data-animate] {
+            opacity: 0;
+        }
+
+        [data-animate].visible {
+            animation: fadeInUp 0.6s ease forwards;
+        }
+
+        /* Paper Styles */
+        .exam-paper {
+            background: white;
+            font-family: 'Times New Roman', serif;
+            color: #000;
+        }
+
+        .paper-header {
+            border-bottom: 3px double #000;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            background: #f0f0f0;
+            padding: 8px 15px;
+            font-weight: 600;
+            margin: 20px 0 15px;
+        }
+
+        /* Print Styles */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #paperPreview, #paperPreview * {
+                visibility: visible;
+            }
+            #paperPreview {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                padding: 20px;
+            }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--gray-100);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--gold);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--gold-dark);
+        }
+
+        /* Floating particles */
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: var(--gold);
+            border-radius: 50%;
+            opacity: 0.3;
+            pointer-events: none;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(180deg); }
+        }
+
+        .floating {
+            animation: float 6s ease-in-out infinite;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            background: rgba(11, 28, 45, 0.8);
+            backdrop-filter: blur(4px);
+        }
+
+        /* Reduced motion */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        .difficulty-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .difficulty-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .difficulty-card.selected {
+            border-color: var(--gold);
+            background: rgba(198, 167, 94, 0.08);
+        }
+
+        .question-input:focus {
+            border-color: var(--gold);
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(198, 167, 94, 0.2);
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-navy fixed w-full z-50 transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16 md:h-20">
+                <div class="flex items-center gap-2">
+                    <div class="w-10 h-10 rounded-lg gradient-gold flex items-center justify-center">
+                        <svg class="w-6 h-6 text-navy" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                        </svg>
+                    </div>
+                    <span class="font-display text-xl md:text-2xl font-semibold text-white">ExamGen AI</span>
+                </div>
+                
+                <div class="hidden md:flex items-center gap-8">
+                    <a href="#features" class="text-gray-300 hover:text-gold transition-colors">Features</a>
+                    <a href="#how-it-works" class="text-gray-300 hover:text-gold transition-colors">How It Works</a>
+                    <a href="#generator" class="text-gray-300 hover:text-gold transition-colors">Generate Paper</a>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <button id="loginBtn" class="text-gray-300 hover:text-white transition-colors px-4 py-2 hidden md:block">Sign In</button>
+                    <button class="btn-primary px-5 py-2.5 rounded-lg font-medium text-sm">Get Started</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="gradient-hero min-h-screen flex items-center relative overflow-hidden pt-20">
+        <!-- Animated background elements -->
+        <div class="absolute inset-0 overflow-hidden">
+            <div class="absolute top-20 left-10 w-72 h-72 bg-gold opacity-5 rounded-full blur-3xl"></div>
+            <div class="absolute bottom-20 right-10 w-96 h-96 bg-gold opacity-5 rounded-full blur-3xl"></div>
+            <div id="particles" class="absolute inset-0"></div>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 relative z-10">
+            <div class="grid lg:grid-cols-2 gap-12 items-center">
+                <div data-animate class="lg:pr-8">
+                    <div class="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm rounded-full px-4 py-2 mb-6">
+                        <span class="w-2 h-2 rounded-full bg-gold animate-pulse-custom"></span>
+                        <span class="text-gold text-sm font-medium">AI-Powered Exam Generation</span>
+                    </div>
+                    
+                    <h1 class="font-display text-4xl md:text-5xl lg:text-6xl font-bold text-white leading-tight mb-6">
+                        Create Professional Exam Papers in 
+                        <span class="text-gold">Minutes</span>
+                    </h1>
+                    
+                    <p class="text-gray-300 text-lg md:text-xl leading-relaxed mb-8 max-w-xl">
+                        Empower educators with intelligent exam paper generation. Simply select your subject, customize difficulty, and let AI create perfectly structured assessments.
+                    </p>
+
+                    <div class="flex flex-col sm:flex-row gap-4">
+                        <a href="#generator" class="btn-primary px-8 py-4 rounded-xl font-semibold text-lg inline-flex items-center justify-center gap-2">
+                            Start Generating
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
+                            </svg>
+                        </a>
+                        <button class="btn-secondary px-8 py-4 rounded-xl font-semibold text-lg hidden sm:flex items-center justify-center gap-2">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                            Watch Demo
+                        </button>
+                    </div>
+
+                    <div class="mt-12 flex items-center gap-8">
+                        <div>
+                            <div class="text-3xl font-bold text-white">50K+</div>
+                            <div class="text-gray-400 text-sm">Papers Generated</div>
+                        </div>
+                        <div class="w-px h-12 bg-gray-600"></div>
+                        <div>
+                            <div class="text-3xl font-bold text-white">12K+</div>
+                            <div class="text-gray-400 text-sm">Active Teachers</div>
+                        </div>
+                        <div class="w-px h-12 bg-gray-600"></div>
+                        <div>
+                            <div class="text-3xl font-bold text-white">98%</div>
+                            <div class="text-gray-400 text-sm">Satisfaction</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div data-animate class="hidden lg:block" style="animation-delay: 0.2s">
+                    <div class="relative">
+                        <div class="bg-white rounded-2xl card-shadow p-6 transform rotate-2 hover:rotate-0 transition-transform duration-500">
+                            <div class="flex items-center gap-3 mb-4">
+                                <div class="w-3 h-3 rounded-full bg-red-400"></div>
+                                <div class="w-3 h-3 rounded-full bg-yellow-400"></div>
+                                <div class="w-3 h-3 rounded-full bg-green-400"></div>
+                            </div>
+                            <div class="space-y-3">
+                                <div class="h-4 bg-gray-100 rounded w-3/4"></div>
+                                <div class="h-4 bg-gray-100 rounded w-1/2"></div>
+                                <div class="h-20 bg-gradient-to-r from-gray-50 to-gray-100 rounded mt-4"></div>
+                                <div class="grid grid-cols-2 gap-3 mt-4">
+                                    <div class="h-8 bg-gold/20 rounded"></div>
+                                    <div class="h-8 bg-navy/10 rounded"></div>
+                                </div>
+                                <div class="h-4 bg-gray-100 rounded w-2/3"></div>
+                                <div class="h-4 bg-gray-100 rounded w-1/2"></div>
+                            </div>
+                        </div>
+                        <div class="absolute -bottom-6 -left-6 bg-navy-light rounded-xl p-4 card-shadow transform -rotate-3">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-full bg-gold flex items-center justify-center">
+                                    <svg class="w-5 h-5 text-navy" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <div class="text-white font-medium text-sm">Paper Generated</div>
+                                    <div class="text-gray-400 text-xs">Physics - Grade 12</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="py-20 md:py-32 bg-gray-custom">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16" data-animate>
+                <span class="text-gold font-medium text-sm uppercase tracking-wider">Features</span>
+                <h2 class="font-display text-3xl md:text-4xl lg:text-5xl font-bold text-navy mt-3 mb-4">
+                    Everything You Need
+                </h2>
+                <p class="text-charcoal-light text-lg max-w-2xl mx-auto">
+                    A comprehensive suite of tools designed for modern educators
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+                <div data-animate class="bg-white rounded-2xl p-8 card-shadow card-shadow-hover transition-all duration-300" style="animation-delay: 0.1s">
+                    <div class="w-14 h-14 rounded-xl bg-navy flex items-center justify-center mb-6">
+                        <svg class="w-7 h-7 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+                        </svg>
+                    </div>
+                    <h3 class="font-display text-xl font-semibold text-navy mb-3">AI-Powered Generation</h3>
+                    <p class="text-charcoal-light leading-relaxed">Advanced NLP algorithms generate contextually relevant, curriculum-aligned questions automatically.</p>
+                </div>
+
+                <div data-animate class="bg-white rounded-2xl p-8 card-shadow card-shadow-hover transition-all duration-300" style="animation-delay: 0.2s">
+                    <div class="w-14 h-14 rounded-xl bg-navy flex items-center justify-center mb-6">
+                        <svg class="w-7 h-7 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z"/>
+                        </svg>
+                    </div>
+                    <h3 class="font-display text-xl font-semibold text-navy mb-3">Structured Sections</h3>
+                    <p class="text-charcoal-light leading-relaxed">Automatically organize questions into MCQ, Short Answer, and Long Answer sections.</p>
+                </div>
+
+                <div data-animate class="bg-white rounded-2xl p-8 card-shadow card-shadow-hover transition-all duration-300" style="animation-delay: 0.3s">
+                    <div class="w-14 h-14 rounded-xl bg-navy flex items-center justify-center mb-6">
+                        <svg class="w-7 h-7 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                        </svg>
+                    </div>
+                    <h3 class="font-display text-xl font-semibold text-navy mb-3">Answer Key</h3>
+                    <p class="text-charcoal-light leading-relaxed">Generate comprehensive answer keys automatically for quick grading and assessment.</p>
+                </div>
+
+                <div data-animate class="bg-white rounded-2xl p-8 card-shadow card-shadow-hover transition-all duration-300" style="animation-delay: 0.4s">
+                    <div class="w-14 h-14 rounded-xl bg-navy flex items-center justify-center mb-6">
+                        <svg class="w-7 h-7 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                        </svg>
+                    </div>
+                    <h3 class="font-display text-xl font-semibold text-navy mb-3">Fully Editable</h3>
+                    <p class="text-charcoal-light leading-relaxed">Review and modify any generated question before finalizing your exam paper.</p>
+                </div>
+
+                <div data-animate class="bg-white rounded-2xl p-8 card-shadow card-shadow-hover transition-all duration-300" style="animation-delay: 0.5s">
+                    <div class="w-14 h-14 rounded-xl bg-navy flex items-center justify-center mb-6">
+                        <svg class="w-7 h-7 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                        </svg>
+                    </div>
+                    <h3 class="font-display text-xl font-semibold text-navy mb-3">Multiple Formats</h3>
+                    <p class="text-charcoal-light leading-relaxed">Export your papers as PDF or Word documents with professional formatting.</p>
+                </div>
+
+                <div data-animate class="bg-white rounded-2xl p-8 card-shadow card-shadow-hover transition-all duration-300" style="animation-delay: 0.6s">
+                    <div class="w-14 h-14 rounded-xl bg-navy flex items-center justify-center mb-6">
+                        <svg class="w-7 h-7 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                    <h3 class="font-display text-xl font-semibold text-navy mb-3">Time Saver</h3>
+                    <p class="text-charcoal-light leading-relaxed">Reduce exam preparation time from hours to minutes with intelligent automation.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works -->
+    <section id="how-it-works" class="py-20 md:py-32 bg-navy">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16" data-animate>
+                <span class="text-gold font-medium text-sm uppercase tracking-wider">Process</span>
+                <h2 class="font-display text-3xl md:text-4xl lg:text-5xl font-bold text-white mt-3 mb-4">
+                    Three Simple Steps
+                </h2>
+                <p class="text-gray-400 text-lg max-w-2xl mx-auto">
+                    Generate professional exam papers in minutes, not hours
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8 lg:gap-12">
+                <div data-animate class="text-center" style="animation-delay: 0.1s">
+                    <div class="w-20 h-20 rounded-2xl bg-gold/10 border border-gold/30 flex items-center justify-center mx-auto mb-6">
+                        <span class="font-display text-3xl font-bold text-gold">1</span>
+                    </div>
+                    <h3 class="font-display text-xl font-semibold text-white mb-3">Select Subject</h3>
+                    <p class="text-gray-400 leading-relaxed">Choose your subject and specific topics you want to cover in the exam.</p>
+                </div>
+
+                <div data-animate class="text-center" style="animation-delay: 0.2s">
+                    <div class="w-20 h-20 rounded-2xl bg-gold/10 border border-gold/30 flex items-center justify-center mx-auto mb-6">
+                        <span class="font-display text-3xl font-bold text-gold">2</span>
+                    </div>
+                    <h3 class="font-display text-xl font-semibold text-white mb-3">Customize Format</h3>
+                    <p class="text-gray-400 leading-relaxed">Set difficulty level and choose the number of MCQs, short, and long questions.</p>
+                </div>
+
+                <div data-animate class="text-center" style="animation-delay: 0.3s">
+                    <div class="w-20 h-20 rounded-2xl bg-gold/10 border border-gold/30 flex items-center justify-center mx-auto mb-6">
+                        <span class="font-display text-3xl font-bold text-gold">3</span>
+                    </div>
+                    <h3 class="font-display text-xl font-semibold text-white mb-3">Generate & Download</h3>
+                    <p class="text-gray-400 leading-relaxed">AI generates your paper instantly. Edit, preview, and export in your preferred format.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Generator Section -->
+    <section id="generator" class="py-20 md:py-32 bg-gray-custom">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12" data-animate>
+                <span class="text-gold font-medium text-sm uppercase tracking-wider">Exam Generator</span>
+                <h2 class="font-display text-3xl md:text-4xl font-bold text-navy mt-3 mb-4">
+                    Create Your Exam Paper
+                </h2>
+                <p class="text-charcoal-light text-lg">
+                    Fill in the details below to generate a professional exam paper
+                </p>
+            </div>
+
+            <!-- Step Indicators -->
+            <div class="flex items-center justify-center mb-12" data-animate>
+                <div class="flex items-center">
+                    <div id="step1Indicator" class="step-indicator w-12 h-12 rounded-full flex items-center justify-center font-semibold text-lg bg-navy text-white cursor-pointer active">1</div>
+                    <div id="line1" class="step-line w-16 md:w-24 h-1 mx-2"></div>
+                    <div id="step2Indicator" class="step-indicator w-12 h-12 rounded-full flex items-center justify-center font-semibold text-lg bg-gray-200 text-charcoal cursor-pointer">2</div>
+                    <div id="line2" class="step-line w-16 md:w-24 h-1 mx-2"></div>
+                    <div id="step3Indicator" class="step-indicator w-12 h-12 rounded-full flex items-center justify-center font-semibold text-lg bg-gray-200 text-charcoal cursor-pointer">3</div>
+                </div>
+            </div>
+
+            <!-- Generator Form -->
+            <div id="generatorForm" class="bg-white rounded-2xl card-shadow overflow-hidden">
+                <!-- Step 1: Subject & Topics -->
+                <div id="step1" class="step-content p-6 md:p-10">
+                    <h3 class="font-display text-2xl font-semibold text-navy mb-6">Subject & Topics</h3>
+                    
+                    <div class="grid md:grid-cols-2 gap-6 mb-6">
+                        <div>
+                            <label class="block text-sm font-medium text-charcoal mb-2">School/Institution Name</label>
+                            <input type="text" id="schoolName" class="input-field w-full px-4 py-3 rounded-lg" placeholder="e.g., Delhi Public School">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-charcoal mb-2">Exam Title</label>
+                            <input type="text" id="examTitle" class="input-field w-full px-4 py-3 rounded-lg" placeholder="e.g., Mid-Term Examination 2024">
+                        </div>
+                    </div>
+
+                    <div class="grid md:grid-cols-2 gap-6 mb-6">
+                        <div>
+                            <label class="block text-sm font-medium text-charcoal mb-2">Subject</label>
+                            <select id="subject" class="input-field w-full px-4 py-3 rounded-lg">
+                                <option value="">Select Subject</option>
+                                <option value="Physics">Physics</option>
+                                <option value="Chemistry">Chemistry</option>
+                                <option value="Biology">Biology</option>
+                                <option value="Mathematics">Mathematics</option>
+                                <option value="English">English</option>
+                                <option value="History">History</option>
+                                <option value="Geography">Geography</option>
+                                <option value="Computer Science">Computer Science</option>
+                                <option value="Economics">Economics</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-charcoal mb-2">Class/Grade</label>
+                            <select id="grade" class="input-field w-full px-4 py-3 rounded-lg">
+                                <option value="">Select Grade</option>
+                                <option value="6">Grade 6</option>
+                                <option value="7">Grade 7</option>
+                                <option value="8">Grade 8</option>
+                                <option value="9">Grade 9</option>
+                                <option value="10">Grade 10</option>
+                                <option value="11">Grade 11</option>
+                                <option value="12">Grade 12</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-charcoal mb-2">Topics (comma separated)</label>
+                        <textarea id="topics" class="input-field w-full px-4 py-3 rounded-lg" rows="3" placeholder="e.g., Thermodynamics, Kinematics, Newton's Laws of Motion"></textarea>
+                    </div>
+
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-medium text-charcoal mb-2">Total Marks</label>
+                            <input type="number" id="totalMarks" class="input-field w-full px-4 py-3 rounded-lg" placeholder="e.g., 100" value="80">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-charcoal mb-2">Time Allowed</label>
+                            <input type="text" id="timeAllowed" class="input-field w-full px-4 py-3 rounded-lg" placeholder="e.g., 3 Hours" value="3 Hours">
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end mt-8">
+                        <button onclick="goToStep(2)" class="btn-primary px-8 py-3 rounded-lg font-semibold inline-flex items-center gap-2">
+                            Continue
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 2: Difficulty & Questions -->
+                <div id="step2" class="step-content p-6 md:p-10 hidden">
+                    <h3 class="font-display text-2xl font-semibold text-navy mb-6">Difficulty & Question Types</h3>
+
+                    <div class="mb-8">
+                        <label class="block text-sm font-medium text-charcoal mb-4">Select Difficulty Level</label>
+                        <div class="grid md:grid-cols-3 gap-4">
+                            <div onclick="selectDifficulty('easy')" class="difficulty-card border-2 border-gray-200 rounded-xl p-5 cursor-pointer text-center" id="diffEasy">
+                                <div class="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-3">
+                                    <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                    </svg>
+                                </div>
+                                <h4 class="font-semibold text-navy mb-1">Easy</h4>
+                                <p class="text-sm text-charcoal-light">Basic concepts recall</p>
+                            </div>
+                            <div onclick="selectDifficulty('medium')" class="difficulty-card border-2 border-gray-200 rounded-xl p-5 cursor-pointer text-center selected" id="diffMedium">
+                                <div class="w-12 h-12 rounded-full bg-yellow-100 flex items-center justify-center mx-auto mb-3">
+                                    <svg class="w-6 h-6 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+                                    </svg>
+                                </div>
+                                <h4 class="font-semibold text-navy mb-1">Medium</h4>
+                                <p class="text-sm text-charcoal-light">Application based</p>
+                            </div>
+                            <div onclick="selectDifficulty('hard')" class="difficulty-card border-2 border-gray-200 rounded-xl p-5 cursor-pointer text-center" id="diffHard">
+                                <div class="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center mx-auto mb-3">
+                                    <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z"/>
+                                    </svg>
+                                </div>
+                                <h4 class="font-semibold text-navy mb-1">Hard</h4>
+                                <p class="text-sm text-charcoal-light">Advanced analysis</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-gray-50 rounded-xl p-6 mb-8">
+                        <h4 class="font-semibold text-navy mb-4">Question Distribution</h4>
+                        <div class="grid md:grid-cols-3 gap-6">
+                            <div>
+                                <label class="block text-sm font-medium text-charcoal mb-2">MCQs (Section A)</label>
+                                <div class="flex items-center gap-3">
+                                    <input type="number" id="mcqCount" class="input-field w-full px-4 py-3 rounded-lg" value="10" min="0" max="50">
+                                    <span class="text-sm text-charcoal-light">x 1 mark</span>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-charcoal mb-2">Short Questions (Section B)</label>
+                                <div class="flex items-center gap-3">
+                                    <input type="number" id="shortCount" class="input-field w-full px-4 py-3 rounded-lg" value="5" min="0" max="20">
+                                    <span class="text-sm text-charcoal-light">x 3 marks</span>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-charcoal mb-2">Long Questions (Section C)</label>
+                                <div class="flex items-center gap-3">
+                                    <input type="number" id="longCount" class="input-field w-full px-4 py-3 rounded-lg" value="3" min="0" max="10">
+                                    <span class="text-sm text-charcoal-light">x 5 marks</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-4 text-right">
+                            <span class="text-sm text-charcoal-light">Total: </span>
+                            <span id="calculatedMarks" class="font-semibold text-navy">50 marks</span>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-between">
+                        <button onclick="goToStep(1)" class="btn-secondary px-8 py-3 rounded-lg font-semibold inline-flex items-center gap-2">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16l-4-4m0 0l4-4m-4 4h18"/>
+                            </svg>
+                            Back
+                        </button>
+                        <button onclick="goToStep(3)" class="btn-primary px-8 py-3 rounded-lg font-semibold inline-flex items-center gap-2">
+                            Generate Paper
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 3: Preview & Download -->
+                <div id="step3" class="step-content hidden">
+                    <!-- Loading State -->
+                    <div id="loadingState" class="p-6 md:p-10 text-center">
+                        <div class="w-20 h-20 rounded-full bg-navy flex items-center justify-center mx-auto mb-6">
+                            <svg class="w-10 h-10 text-gold animate-spin" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                            </svg>
+                        </div>
+                        <h3 class="font-display text-2xl font-semibold text-navy mb-2">Generating Your Exam Paper</h3>
+                        <p class="text-charcoal-light mb-4">AI is creating high-quality questions...</p>
+                        <div class="flex justify-center gap-1">
+                            <div class="w-2 h-2 rounded-full bg-gold animate-bounce" style="animation-delay: 0s"></div>
+                            <div class="w-2 h-2 rounded-full bg-gold animate-bounce" style="animation-delay: 0.1s"></div>
+                            <div class="w-2 h-2 rounded-full bg-gold animate-bounce" style="animation-delay: 0.2s"></div>
+                        </div>
+                    </div>
+
+                    <!-- Preview State -->
+                    <div id="previewState" class="hidden">
+                        <div class="bg-navy p-4 md:p-6 flex items-center justify-between">
+                            <div>
+                                <h3 class="font-semibold text-white">Preview Your Paper</h3>
+                                <p class="text-gray-400 text-sm">Click on any question to edit it</p>
+                            </div>
+                            <div class="flex gap-3">
+                                <button onclick="goToStep(2)" class="btn-secondary px-4 py-2 rounded-lg text-sm font-medium">
+                                    Regenerate
+                                </button>
+                                <button onclick="toggleAnswerKey()" id="toggleAnswerBtn" class="bg-white/10 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-white/20 transition-colors">
+                                    Show Answers
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="p-4 md:p-6 bg-gray-100 max-h-[600px] overflow-y-auto">
+                            <div id="paperPreview" class="exam-paper bg-white shadow-lg mx-auto max-w-[800px] p-8 md:p-12">
+                                <!-- Paper content will be generated here -->
+                            </div>
+                        </div>
+
+                        <div class="p-4 md:p-6 bg-white border-t flex flex-col sm:flex-row justify-between items-center gap-4">
+                            <div class="text-sm text-charcoal-light">
+                                Ready to download your exam paper
+                            </div>
+                            <div class="flex gap-3">
+                                <button onclick="downloadPDF()" class="btn-secondary px-6 py-3 rounded-lg font-medium inline-flex items-center gap-2">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+                                    </svg>
+                                    Download PDF
+                                </button>
+                                <button onclick="downloadWord()" class="btn-primary px-6 py-3 rounded-lg font-medium inline-flex items-center gap-2">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                                    </svg>
+                                    Download Word
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-navy py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid md:grid-cols-4 gap-8 mb-12">
+                <div class="md:col-span-2">
+                    <div class="flex items-center gap-2 mb-4">
+                        <div class="w-10 h-10 rounded-lg gradient-gold flex items-center justify-center">
+                            <svg class="w-6 h-6 text-navy" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                            </svg>
+                        </div>
+                        <span class="font-display text-xl font-semibold text-white">ExamGen AI</span>
+                    </div>
+                    <p class="text-gray-400 max-w-md mb-6">
+                        Empowering educators with intelligent exam paper generation. Create professional assessments in minutes.
+                    </p>
+                    <div class="flex gap-4">
+                        <a href="#" class="w-10 h-10 rounded-lg bg-white/10 flex items-center justify-center hover:bg-gold/20 transition-colors" aria-label="Twitter">
+                            <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M8.29 20.251c7.547 0 11.675-6.253 11.675-11.675 0-.178 0-.355-.012-.53A8.348 8.348 0 0022 5.92a8.19 8.19 0 01-2.357.646 4.118 4.118 0 001.804-2.27 8.224 8.224 0 01-2.605.996 4.107 4.107 0 00-6.993 3.743 11.65 11.65 0 01-8.457-4.287 4.106 4.106 0 001.27 5.477A4.072 4.072 0 012.8 9.713v.052a4.105 4.105 0 003.292 4.022 4.095 4.095 0 01-1.853.07 4.108 4.108 0 003.834 2.85A8.233 8.233 0 012 18.407a11.616 11.616 0 006.29 1.84"/>
+                            </svg>
+                        </a>
+                        <a href="#" class="w-10 h-10 rounded-lg bg-white/10 flex items-center justify-center hover:bg-gold/20 transition-colors" aria-label="LinkedIn">
+                            <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/>
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="font-semibold text-white mb-4">Product</h4>
+                    <ul class="space-y-3">
+                        <li><a href="#features" class="text-gray-400 hover:text-gold transition-colors">Features</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-gold transition-colors">Pricing</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-gold transition-colors">API Access</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-gold transition-colors">Enterprise</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold text-white mb-4">Support</h4>
+                    <ul class="space-y-3">
+                        <li><a href="#" class="text-gray-400 hover:text-gold transition-colors">Help Center</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-gold transition-colors">Documentation</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-gold transition-colors">Contact Us</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-gold transition-colors">Privacy Policy</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-white/10 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
+                <p class="text-gray-400 text-sm">2024 ExamGen AI. All rights reserved.</p>
+                <p class="text-gray-500 text-sm">Designed for educators, by educators.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="fixed inset-0 z-50 hidden">
+        <div class="modal-overlay absolute inset-0" onclick="closeLoginModal()"></div>
+        <div class="relative min-h-screen flex items-center justify-center p-4">
+            <div class="bg-white rounded-2xl card-shadow w-full max-w-md p-8 relative animate-fade-in">
+                <button onclick="closeLoginModal()" class="absolute top-4 right-4 text-gray-400 hover:text-charcoal transition-colors">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+                <div class="text-center mb-8">
+                    <div class="w-16 h-16 rounded-2xl gradient-gold flex items-center justify-center mx-auto mb-4">
+                        <svg class="w-8 h-8 text-navy" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                        </svg>
+                    </div>
+                    <h3 class="font-display text-2xl font-bold text-navy">Welcome Back</h3>
+                    <p class="text-charcoal-light mt-2">Sign in to your ExamGen account</p>
+                </div>
+                <form class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-charcoal mb-2">Email Address</label>
+                        <input type="email" class="input-field w-full px-4 py-3 rounded-lg" placeholder="teacher@school.edu">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-charcoal mb-2">Password</label>
+                        <input type="password" class="input-field w-full px-4 py-3 rounded-lg" placeholder="Enter your password">
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" class="w-4 h-4 rounded border-gray-300 text-gold focus:ring-gold">
+                            <span class="text-sm text-charcoal-light">Remember me</span>
+                        </label>
+                        <a href="#" class="text-sm text-gold hover:underline">Forgot password?</a>
+                    </div>
+                    <button type="submit" class="btn-primary w-full py-3 rounded-lg font-semibold">Sign In</button>
+                </form>
+                <p class="text-center text-sm text-charcoal-light mt-6">
+                    Don't have an account? <a href="#" class="text-gold font-medium hover:underline">Create one</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Question Modal -->
+    <div id="editModal" class="fixed inset-0 z-50 hidden">
+        <div class="modal-overlay absolute inset-0" onclick="closeEditModal()"></div>
+        <div class="relative min-h-screen flex items-center justify-center p-4">
+            <div class="bg-white rounded-2xl card-shadow w-full max-w-lg p-8 relative animate-fade-in">
+                <button onclick="closeEditModal()" class="absolute top-4 right-4 text-gray-400 hover:text-charcoal transition-colors">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+                <h3 class="font-display text-xl font-bold text-navy mb-6">Edit Question</h3>
+                <form id="editForm" class="space-y-4">
+                    <input type="hidden" id="editQuestionIndex">
+                    <input type="hidden" id="editQuestionType">
+                    <div>
+                        <label class="block text-sm font-medium text-charcoal mb-2">Question</label>
+                        <textarea id="editQuestionText" class="input-field w-full px-4 py-3 rounded-lg" rows="3"></textarea>
+                    </div>
+                    <div id="editOptionsContainer" class="hidden">
+                        <label class="block text-sm font-medium text-charcoal mb-2">Options</label>
+                        <div id="editOptions" class="space-y-2"></div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-charcoal mb-2">Correct Answer</label>
+                        <input type="text" id="editAnswer" class="input-field w-full px-4 py-3 rounded-lg">
+                    </div>
+                    <div class="flex gap-3 pt-4">
+                        <button type="button" onclick="closeEditModal()" class="flex-1 btn-secondary py-3 rounded-lg font-medium">Cancel</button>
+                        <button type="submit" class="flex-1 btn-primary py-3 rounded-lg font-medium">Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State Management
+        let currentStep = 1;
+        let selectedDifficulty = 'medium';
+        let showAnswerKey = false;
+        let generatedPaper = {
+            mcqs: [],
+            shortQuestions: [],
+            longQuestions: []
+        };
+
+        // Question Banks
+        const questionBanks = {
+            Physics: {
+                topics: ['Thermodynamics', 'Kinematics', 'Newton\'s Laws', 'Wave Motion', 'Electromagnetism', 'Optics', 'Modern Physics', 'Electricity'],
+                mcqs: {
+                    easy: [
+                        { q: "What is the SI unit of force?", options: ["Joule", "Newton", "Watt", "Pascal"], ans: "Newton" },
+                        { q: "Which of the following is a vector quantity?", options: ["Mass", "Temperature", "Velocity", "Time"], ans: "Velocity" },
+                        { q: "The acceleration due to gravity on Earth is approximately:", options: ["9.8 m/s²", "10.8 m/s²", "8.8 m/s²", "11.8 m/s²"], ans: "9.8 m/s²" },
+                        { q: "What is the unit of electric current?", options: ["Volt", "Ohm", "Ampere", "Watt"], ans: "Ampere" },
+                        { q: "Which type of mirror is used in vehicle side mirrors?", options: ["Concave", "Convex", "Plane", "Parabolic"], ans: "Convex" }
+                    ],
+                    medium: [
+                        { q: "According to Newton's Second Law, F = ?", options: ["ma", "mv", "m/a", "a/m"], ans: "ma" },
+                        { q: "The escape velocity from Earth's surface is approximately:", options: ["11.2 km/s", "8.2 km/s", "15.2 km/s", "5.2 km/s"], ans: "11.2 km/s" },
+                        { q: "In a series circuit, the total resistance is:", options: ["Sum of all resistances", "Product of all resistances", "Less than individual resistances", "Constant"], ans: "Sum of all resistances" },
+                        { q: "The phenomenon of light bending when passing from one medium to another is called:", options: ["Reflection", "Refraction", "Diffraction", "Dispersion"], ans: "Refraction" },
+                        { q: "The work done in moving a unit positive charge from infinity to a point is called:", options: ["Potential difference", "Electric field", "Electric potential", "Capacitance"], ans: "Electric potential" }
+                    ],
+                    hard: [
+                        { q: "The de Broglie wavelength of a particle is given by:", options: ["λ = h/p", "λ = p/h", "λ = hp", "λ = h²/p"], ans: "λ = h/p" },
+                        { q: "In quantum mechanics, the Heisenberg uncertainty principle states:", options: ["ΔxΔp ≥ h/4π", "ΔxΔp ≤ h/4π", "ΔxΔp = h/4π", "ΔxΔp = 0"], ans: "ΔxΔp ≥ h/4π" },
+                        { q: "The time constant of an RC circuit is:", options: ["RC", "R/C", "C/R", "1/RC"], ans: "RC" },
+                        { q: "In special relativity, the length contraction formula is:", options: ["L = L₀√(1-v²/c²)", "L = L₀/(1-v²/c²)", "L = L₀(1-v²/c²)", "L = L₀/√(1-v²/c²)"], ans: "L = L₀√(1-v²/c²)" },
+                        { q: "The magnetic field inside a solenoid is given by:", options: ["B = μ₀nI", "B = μ₀I/n", "B = nI/μ₀", "B = μ₀/nI"], ans: "B = μ₀nI" }
+                    ]
+                },
+                shortQuestions: {
+                    easy: [
+                        { q: "Define speed and state its SI unit.", ans: "Speed is the distance traveled per unit time. Its SI unit is meters per second (m/s)." },
+                        { q: "What is the difference between scalar and vector quantities?", ans: "Scalar quantities have only magnitude while vector quantities have both magnitude and direction." },
+                        { q: "State Newton's First Law of Motion.", ans: "Newton's First Law states that an object at rest stays at rest, and an object in motion stays in motion unless acted upon by an external force." },
+                        { q: "Define friction and name its two types.", ans: "Friction is the force that opposes relative motion between surfaces. Two types are static friction and kinetic friction." }
+                    ],
+                    medium: [
+                        { q: "Derive the equation v² = u² + 2as.", ans: "From v = u + at, we get t = (v-u)/a. Substituting in s = ut + ½at² and simplifying gives v² = u² + 2as." },
+                        { q: "Explain the principle of conservation of momentum with an example.", ans: "The total momentum of an isolated system remains constant. Example: In a collision between two balls, the total momentum before and after collision remains the same." },
+                        { q: "What is the difference between centripetal and centrifugal force?", ans: "Centripetal force acts toward the center causing circular motion, while centrifugal force is the apparent outward force in a rotating frame of reference." },
+                        { q: "Define electric potential and state its SI unit.", ans: "Electric potential is the work done per unit charge in bringing a test charge from infinity to a point. SI unit is Volt (V)." }
+                    ],
+                    hard: [
+                        { q: "Derive the expression for the magnetic field due to a current-carrying circular loop at its center.", ans: "Using Biot-Savart law, B = μ₀I/2R for a circular loop of radius R carrying current I, where μ₀ is the permeability of free space." },
+                        { q: "Explain the working principle of a transformer with relevant equations.", ans: "A transformer works on electromagnetic induction. Vp/Vs = Np/Ns = Is/Ip, where V is voltage, N is number of turns, and I is current." },
+                        { q: "Describe the photoelectric effect and Einstein's explanation.", ans: "Photoelectric effect is emission of electrons from metal surfaces when light of sufficient frequency strikes. Einstein explained it using quantum theory: hν = φ + KE, where φ is work function." },
+                        { q: "Derive the expression for escape velocity.", ans: "Using conservation of energy, ½mv² = GMm/R, giving v = √(2GM/R). For Earth, this equals approximately 11.2 km/s." }
+                    ]
+                },
+                longQuestions: {
+                    easy: [
+                        { q: "Describe the three laws of motion with examples for each.", ans: "First Law (Inertia): A book remains on table until pushed. Second Law (F=ma): Pushing a car requires more force than pushing a bicycle. Third Law (Action-Reaction): When swimming, pushing water backward moves you forward." },
+                        { q: "Explain the different types of waves and their characteristics.", ans: "Mechanical waves require medium (sound, water waves). Electromagnetic waves don't require medium (light, radio). Waves can be transverse (particles move perpendicular) or longitudinal (particles move parallel to direction)." }
+                    ],
+                    medium: [
+                        { q: "State and derive the law of conservation of energy for a freely falling body.", ans: "Total mechanical energy (KE + PE) remains constant. At height h: PE = mgh, KE = 0. At any height x: PE = mgx, KE = ½mv² = ½m(2g(h-x)) = mg(h-x). Total = mgh = constant." },
+                        { q: "Describe the construction and working of an electric motor.", ans: "An electric motor consists of a rectangular coil placed in a magnetic field. When current flows, the coil experiences torque due to magnetic forces on current-carrying conductors, causing rotation. Commutator reverses current direction to maintain continuous rotation." },
+                        { q: "Explain the phenomenon of total internal reflection with its applications.", ans: "When light travels from denser to rarer medium at angle greater than critical angle, it reflects back completely. Critical angle: sin c = 1/μ. Applications: optical fibers, prisms in binoculars, diamonds' brilliance." }
+                    ],
+                    hard: [
+                        { q: "Derive the expression for the motion of a charged particle in a uniform magnetic field and discuss its applications.", ans: "A charged particle moving perpendicular to magnetic field experiences force F = qvB, causing circular motion. Radius r = mv/qB. Time period T = 2πm/qB. Applications: cyclotron, mass spectrometer, particle accelerators." },
+                        { q: "Describe the theory of electromagnetic waves and their propagation. Explain Maxwell's contributions.", ans: "Maxwell predicted EM waves from his equations. Changing electric field produces magnetic field and vice versa. EM waves are transverse, travel at speed c = 1/√(μ₀ε₀). Spectrum includes radio, microwave, infrared, visible, UV, X-rays, gamma rays." },
+                        { q: "Explain the Bohr model of the hydrogen atom and derive expressions for energy levels and spectral lines.", ans: "Bohr postulated quantized angular momentum: mvr = nh/2π. Energy levels: En = -13.6/n² eV. Spectral lines arise from transitions between energy levels. Lyman series (UV), Balmer series (visible), Paschen series (IR)." }
+                    ]
+                }
+            },
+            Chemistry: {
+                topics: ['Organic Chemistry', 'Inorganic Chemistry', 'Physical Chemistry', 'Electrochemistry', 'Chemical Bonding'],
+                mcqs: {
+                    easy: [
+                        { q: "What is the atomic number of Carbon?", options: ["4", "6", "8", "12"], ans: "6" },
+                        { q: "Which gas is evolved when an acid reacts with a metal?", options: ["Oxygen", "Hydrogen", "Carbon dioxide", "Nitrogen"], ans: "Hydrogen" },
+                        { q: "The pH of pure water is:", options: ["0", "7", "14", "1"], ans: "7" },
+                        { q: "Which subatomic particle has a negative charge?", options: ["Proton", "Neutron", "Electron", "Positron"], ans: "Electron" }
+                    ],
+                    medium: [
+                        { q: "The hybridization of carbon in ethylene is:", options: ["sp", "sp²", "sp³", "sp³d"], ans: "sp²" },
+                        { q: "Which of the following is an electrophile?", options: ["NH₃", "H₂O", "NO₂⁺", "OH⁻"], ans: "NO₂⁺" },
+                        { q: "The IUPAC name of CH₃CHO is:", options: ["Formaldehyde", "Acetaldehyde", "Ethanal", "Methanal"], ans: "Ethanal" }
+                    ],
+                    hard: [
+                        { q: "The number of stereoisomers possible for 2,3-dichlorobutane is:", options: ["2", "3", "4", "5"], ans: "3" },
+                        { q: "Which quantum number determines the shape of an orbital?", options: ["Principal", "Azimuthal", "Magnetic", "Spin"], ans: "Azimuthal" }
+                    ]
+                },
+                shortQuestions: {
+                    easy: [
+                        { q: "Define valency and give an example.", ans: "Valency is the combining capacity of an element. For example, sodium has valency 1 as it can lose one electron." },
+                        { q: "What is a balanced chemical equation?", ans: "A balanced chemical equation has equal number of atoms of each element on both sides, following the law of conservation of mass." }
+                    ],
+                    medium: [
+                        { q: "Explain the concept of electronegativity and its trend in the periodic table.", ans: "Electronegativity is the ability of an atom to attract shared electrons. It increases across a period and decreases down a group in the periodic table." },
+                        { q: "What are isomers? Give examples.", ans: "Isomers are compounds with same molecular formula but different structural arrangements. Example: Butane and Isobutane both have C₄H₁₀." }
+                    ],
+                    hard: [
+                        { q: "Explain the molecular orbital theory for the formation of O₂ molecule.", ans: "In O₂, atomic orbitals combine to form molecular orbitals. The electronic configuration is (σ1s)²(σ*1s)²(σ2s)²(σ*2s)²(σ2p)²(π2p)⁴(π*2p)², resulting in bond order 2 and paramagnetic nature." }
+                    ]
+                },
+                longQuestions: {
+                    easy: [
+                        { q: "Describe the structure of an atom with a labeled diagram.", ans: "An atom consists of a nucleus containing protons and neutrons, with electrons orbiting in shells. The nucleus is positively charged and contains most of the atom's mass. Electrons are arranged in energy levels K, L, M, N etc." }
+                    ],
+                    medium: [
+                        { q: "Explain the various types of chemical bonds with examples.", ans: "Ionic bonds form by electron transfer (NaCl). Covalent bonds form by electron sharing (H₂O). Metallic bonds occur in metals due to electron sea. Hydrogen bonds occur between H and electronegative atoms. Van der Waals forces are weak intermolecular forces." }
+                    ],
+                    hard: [
+                        { q: "Discuss the factors affecting the rate of a chemical reaction and derive the rate law expression.", ans: "Factors: concentration, temperature, catalyst, surface area, pressure (for gases). Rate law: Rate = k[A]ᵐ[B]ⁿ where m and n are orders of reaction with respect to A and B. Overall order = m + n. Rate constant k depends on temperature according to Arrhenius equation: k = Ae^(-Ea/RT)." }
+                    ]
+                }
+            },
+            Mathematics: {
+                topics: ['Algebra', 'Calculus', 'Geometry', 'Trigonometry', 'Statistics'],
+                mcqs: {
+                    easy: [
+                        { q: "What is the value of sin 90°?", options: ["0", "1", "1/2", "√2/2"], ans: "1" },
+                        { q: "The derivative of x³ is:", options: ["3x²", "x²", "3x", "x³"], ans: "3x²" },
+                        { q: "What is the sum of angles in a triangle?", options: ["90°", "180°", "270°", "360°"], ans: "180°" }
+                    ],
+                    medium: [
+                        { q: "The integral of 1/x is:", options: ["ln|x| + C", "x ln x + C", "1/x² + C", "x + C"], ans: "ln|x| + C" },
+                        { q: "What is the determinant of a 3×3 identity matrix?", options: ["0", "1", "3", "9"], ans: "1" }
+                    ],
+                    hard: [
+                        { q: "The sum of the series 1 + 2 + 3 + ... + n is:", options: ["n(n+1)/2", "n²/2", "n(n-1)/2", "n²"], ans: "n(n+1)/2" },
+                        { q: "The maximum value of sin x + cos x is:", options: ["1", "√2", "2", "√3"], ans: "√2" }
+                    ]
+                },
+                shortQuestions: {
+                    easy: [
+                        { q: "Define a function and give an example.", ans: "A function is a relation between a set of inputs and outputs where each input has exactly one output. Example: f(x) = 2x + 3." },
+                        { q: "What is the Pythagorean theorem?", ans: "In a right-angled triangle, the square of the hypotenuse equals the sum of squares of the other two sides: a² + b² = c²." }
+                    ],
+                    medium: [
+                        { q: "Find the derivative of sin²x.", ans: "Using chain rule, d/dx(sin²x) = 2sin x × cos x = sin 2x." },
+                        { q: "What is the difference between permutation and combination?", ans: "Permutation considers order (arrangement), denoted by nPr = n!/(n-r)!. Combination doesn't consider order (selection), denoted by nCr = n!/r!(n-r)!." }
+                    ],
+                    hard: [
+                        { q: "Prove that the derivative of tan⁻¹x is 1/(1+x²).", ans: "Let y = tan⁻¹x, then x = tan y. Differentiating: 1 = sec²y × dy/dx. Therefore, dy/dx = 1/sec²y = cos²y = 1/(1+tan²y) = 1/(1+x²)." }
+                    ]
+                },
+                longQuestions: {
+                    easy: [
+                        { q: "Solve the quadratic equation x² - 5x + 6 = 0 by factorization method.", ans: "x² - 5x + 6 = 0\nFactorizing: (x - 2)(x - 3) = 0\nTherefore, x = 2 or x = 3\nThe roots are 2 and 3." }
+                    ],
+                    medium: [
+                        { q: "Find the area under the curve y = x² from x = 0 to x = 2.", ans: "Area = ∫₀² x² dx\n= [x³/3]₀²\n= (2³/3) - (0³/3)\n= 8/3 square units" }
+                    ],
+                    hard: [
+                        { q: "Prove that the sum of first n terms of an AP is S = n/2[2a + (n-1)d].", ans: "Let AP be a, a+d, a+2d, ..., a+(n-1)d\nS = a + (a+d) + (a+2d) + ... + [a+(n-1)d] ...(1)\nWriting in reverse:\nS = [a+(n-1)d] + [a+(n-2)d] + ... + a ...(2)\nAdding (1) and (2):\n2S = n[2a + (n-1)d]\nS = n/2[2a + (n-1)d]" }
+                    ]
+                }
+            },
+            Biology: {
+                topics: ['Cell Biology', 'Genetics', 'Human Physiology', 'Plant Biology', 'Ecology'],
+                mcqs: {
+                    easy: [
+                        { q: "Which organelle is called the powerhouse of the cell?", options: ["Nucleus", "Mitochondria", "Ribosome", "Golgi body"], ans: "Mitochondria" },
+                        { q: "DNA stands for:", options: ["Di Nucleic Acid", "Deoxyribonucleic Acid", "Dinucleotide Acid", "Deoxyribose Acid"], ans: "Deoxyribonucleic Acid" },
+                        { q: "The basic unit of life is:", options: ["Tissue", "Organ", "Cell", "Organism"], ans: "Cell" }
+                    ],
+                    medium: [
+                        { q: "The process of photosynthesis occurs in:", options: ["Mitochondria", "Chloroplast", "Nucleus", "Ribosome"], ans: "Chloroplast" },
+                        { q: "Which blood group is called the universal donor?", options: ["A", "B", "AB", "O"], ans: "O" }
+                    ],
+                    hard: [
+                        { q: "The number of chromosomes in human somatic cells is:", options: ["23", "46", "44", "48"], ans: "46" },
+                        { q: "Which enzyme catalyzes the unwinding of DNA during replication?", options: ["DNA polymerase", "Helicase", "Ligase", "Primase"], ans: "Helicase" }
+                    ]
+                },
+                shortQuestions: {
+                    easy: [
+                        { q: "Define photosynthesis and write its equation.", ans: "Photosynthesis is the process by which green plants synthesize food using sunlight. Equation: 6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂ (in presence of sunlight and chlorophyll)." }
+                    ],
+                    medium: [
+                        { q: "Explain the structure and function of DNA.", ans: "DNA has a double helix structure with two polynucleotide strands connected by hydrogen bonds between complementary base pairs (A-T, G-C). It stores genetic information and is responsible for heredity and protein synthesis." }
+                    ],
+                    hard: [
+                        { q: "Describe the process of protein synthesis.", ans: "Protein synthesis involves transcription (DNA to mRNA in nucleus) and translation (mRNA to protein at ribosomes). Transcription: RNA polymerase synthesizes mRNA. Translation: Ribosomes read mRNA codons and tRNA brings corresponding amino acids to form polypeptide chain." }
+                    ]
+                },
+                longQuestions: {
+                    easy: [
+                        { q: "Describe the structure of a typical cell with a labeled diagram.", ans: "A typical cell has: Cell membrane (selective barrier), Cytoplasm (gel-like matrix), Nucleus (contains DNA, controls cell activities), Mitochondria (energy production), Ribosomes (protein synthesis), Endoplasmic reticulum (transport), Golgi apparatus (packaging), Lysosomes (digestion)." }
+                    ],
+                    medium: [
+                        { q: "Explain the process of cell division (mitosis) with its stages.", ans: "Mitosis has four stages: Prophase (chromosomes condense, nuclear membrane breaks down), Metaphase (chromosomes align at equator), Anaphase (chromatids separate and move to poles), Telophase (nuclear membrane reforms, chromosomes decondense). Cytokinesis divides the cytoplasm, resulting in two identical daughter cells." }
+                    ],
+                    hard: [
+                        { q: "Explain the molecular basis of inheritance with reference to DNA replication and gene expression.", ans: "DNA replication is semi-conservative: each strand serves as template for new strand. Enzymes involved: helicase (unwinding), primase (RNA primer), DNA polymerase (synthesis), ligase (joining fragments). Gene expression involves transcription (mRNA synthesis) and translation (protein synthesis). Regulation occurs at transcriptional, post-transcriptional, translational, and post-translational levels." }
+                    ]
+                }
+            },
+            English: {
+                topics: ['Grammar', 'Literature', 'Writing Skills', 'Reading Comprehension', 'Vocabulary'],
+                mcqs: {
+                    easy: [
+                        { q: "Which is a noun?", options: ["Run", "Beautiful", "Happiness", "Quickly"], ans: "Happiness" },
+                        { q: "The past tense of 'go' is:", options: ["Gone", "Going", "Went", "Goes"], ans: "Went" },
+                        { q: "Which sentence is correct?", options: ["He don't like tea.", "He doesn't likes tea.", "He doesn't like tea.", "He not like tea."], ans: "He doesn't like tea." }
+                    ],
+                    medium: [
+                        { q: "Identify the figure of speech: 'The wind whispered through the trees.'", options: ["Simile", "Metaphor", "Personification", "Hyperbole"], ans: "Personification" },
+                        { q: "Choose the correct spelling:", options: ["Accomodation", "Accommodation", "Acommodation", "Acomodation"], ans: "Accommodation" }
+                    ],
+                    hard: [
+                        { q: "What is a soliloquy in drama?", options: ["A dialogue between two characters", "A speech delivered alone on stage revealing thoughts", "A musical interlude", "A prologue"], ans: "A speech delivered alone on stage revealing thoughts" },
+                        { q: "Identify the type of sentence: 'What a beautiful day it is!'", options: ["Declarative", "Interrogative", "Imperative", "Exclamatory"], ans: "Exclamatory" }
+                    ]
+                },
+                shortQuestions: {
+                    easy: [
+                        { q: "Define a synonym and give an example.", ans: "A synonym is a word that has the same or similar meaning as another word. Example: 'Happy' and 'Joyful' are synonyms." }
+                    ],
+                    medium: [
+                        { q: "Explain the difference between a metaphor and a simile with examples.", ans: "A simile compares two things using 'like' or 'as' (e.g., 'as brave as a lion'). A metaphor directly states one thing is another (e.g., 'Life is a journey'). Both are figures of speech used for comparison." }
+                    ],
+                    hard: [
+                        { q: "Analyze the use of dramatic irony in literature with examples.", ans: "Dramatic irony occurs when the audience knows something that the characters don't. Example: In Shakespeare's 'Romeo and Juliet', the audience knows Juliet is not dead, but Romeo believes she is. This creates tension and emotional engagement." }
+                    ]
+                },
+                longQuestions: {
+                    easy: [
+                        { q: "Write a paragraph on 'The Importance of Education' in about 100 words.", ans: "Education is the foundation of a successful and fulfilling life. It opens doors to numerous opportunities and helps individuals develop critical thinking skills. Through education, people gain knowledge about the world around them and learn to make informed decisions. It empowers individuals to pursue their dreams and contribute meaningfully to society. Education also promotes tolerance, understanding, and respect for different cultures and perspectives. In today's competitive world, education is essential for securing good employment and achieving financial stability. It is not merely about acquiring degrees but about developing a well-rounded personality capable of facing life's challenges." }
+                    ],
+                    medium: [
+                        { q: "Write an essay on 'The Impact of Technology on Modern Society' in 250-300 words.", ans: "Technology has revolutionized every aspect of modern society, transforming how we communicate, work, learn, and live. The advent of smartphones and the internet has made information accessible at our fingertips, breaking down geographical barriers and connecting people across the globe.\n\nIn education, technology has democratized learning through online courses, digital libraries, and interactive platforms. Students can now access world-class education from anywhere, and teachers can employ innovative methods to engage learners. However, this digital transformation has also raised concerns about screen time, attention spans, and the loss of face-to-face interaction skills.\n\nThe workplace has undergone significant changes with automation and artificial intelligence. While technology has increased productivity and created new job opportunities, it has also led to job displacement in certain sectors. The gig economy, remote work, and digital entrepreneurship have become increasingly common.\n\nHealthcare has seen remarkable advancements with telemedicine, AI diagnostics, and precision medicine. These innovations have improved patient outcomes and made healthcare more accessible to remote populations.\n\nHowever, technology has brought challenges too. Social media addiction, cyberbullying, privacy concerns, and the digital divide are pressing issues. The rapid pace of technological change has also led to stress and anxiety among those struggling to keep up.\n\nIn conclusion, while technology has brought immense benefits to society, it is essential to use it responsibly. Balancing technological advancement with human values and well-being is crucial for creating a sustainable and equitable future." }
+                    ],
+                    hard: [
+                        { q: "Critically analyze the themes and characterization in a novel you have studied.", ans: "In Charles Dickens' 'Great Expectations', the themes of ambition, social class, and moral redemption are masterfully explored through the character of Pip. Pip's journey from a humble orphan to a gentleman and his subsequent moral awakening forms the narrative's backbone.\n\nThe theme of ambition is portrayed through Pip's desire to become a gentleman. His expectations lead him to abandon those who truly love him, including Joe and Biddy. Dickens critiques the class system by showing how Pip's rise in social status corresponds with his moral decline. The protagonist's realization that true gentility comes from character, not wealth or status, represents the novel's moral center.\n\nSocial class is examined through various characters. Miss Havisham represents the decaying aristocracy, while Magwitch, the convict, ironically becomes the source of Pip's wealth. This reversal challenges Victorian assumptions about class and respectability. Estella, raised to break hearts, embodies the damage caused by class-based prejudices.\n\nCharacter development in the novel is subtle and realistic. Pip evolves from an innocent child to a snobbish young man and finally to a mature individual who understands the value of loyalty and love. Joe Gargery represents unwavering goodness and loyalty, serving as a moral compass. Miss Havisham's character arc from a bitter recluse to a penitent woman seeking forgiveness adds depth to the narrative.\n\nDickens uses symbolism effectively—the decaying Satis House represents the decay of Victorian society's values, while the mist symbolizes moral confusion. The novel's three-part structure mirrors Pip's three stages of development, creating a cohesive narrative that remains relevant to contemporary readers dealing with questions of identity, ambition, and moral growth." }
+                    ]
+                }
+            },
+            History: {
+                topics: ['World History', 'Indian History', 'Modern History', 'Ancient Civilizations', 'Independence Movements'],
+                mcqs: {
+                    easy: [
+                        { q: "Who was the first Prime Minister of India?", options: ["Mahatma Gandhi", "Jawaharlal Nehru", "Sardar Patel", "Dr. Rajendra Prasad"], ans: "Jawaharlal Nehru" },
+                        { q: "When did World War II end?", options: ["1943", "1944", "1945", "1946"], ans: "1945" }
+                    ],
+                    medium: [
+                        { q: "The French Revolution began in:", options: ["1779", "1789", "1799", "1809"], ans: "1789" },
+                        { q: "Who wrote 'Discovery of India'?", options: ["Mahatma Gandhi", "Jawaharlal Nehru", "B.R. Ambedkar", "Subhas Chandra Bose"], ans: "Jawaharlal Nehru" }
+                    ],
+                    hard: [
+                        { q: "The Treaty of Versailles was signed in which year?", options: ["1918", "1919", "1920", "1921"], ans: "1919" }
+                    ]
+                },
+                shortQuestions: {
+                    easy: [
+                        { q: "What is the significance of 15th August 1947?", ans: "15th August 1947 is celebrated as India's Independence Day, marking the end of British colonial rule and the birth of India as an independent nation." }
+                    ],
+                    medium: [
+                        { q: "Explain the causes of the French Revolution.", ans: "The French Revolution was caused by: social inequality between estates, economic crisis due to war debts, rise of Enlightenment ideas, weak leadership of Louis XVI, food shortages and rising bread prices, and resentment against the privileged nobility and clergy." }
+                    ],
+                    hard: [
+                        { q: "Analyze the impact of the Industrial Revolution on society.", ans: "The Industrial Revolution transformed society by: creating factory system and urbanization, developing working class and middle class, improving transportation and communication, increasing production and living standards (eventually), but also causing poor working conditions, child labor, and environmental degradation initially." }
+                    ]
+                },
+                longQuestions: {
+                    easy: [
+                        { q: "Describe the main features of the Indian Independence Movement.", ans: "The Indian Independence Movement was characterized by non-violent resistance led by Mahatma Gandhi, including movements like Non-Cooperation (1920), Civil Disobedience (1930), and Quit India (1942). It involved mass participation across all sections of society. Key leaders included Gandhi, Nehru, Patel, and many others. The movement combined political struggle with social reform, promoting unity among Hindus and Muslims while fighting for swaraj (self-rule). It successfully challenged British authority through peaceful means and civil disobedience." }
+                    ],
+                    medium: [
+                        { q: "Discuss the causes and consequences of World War I.", ans: "Causes: Militarism (arms race among European powers), Alliance system (Triple Entente vs Triple Alliance), Imperialism (colonial competition), Nationalism (especially in Balkans), and immediate trigger - assassination of Archduke Franz Ferdinand.\n\nConsequences: Over 17 million deaths, collapse of four empires (German, Austro-Hungarian, Ottoman, Russian), Treaty of Versailles imposing harsh terms on Germany, formation of League of Nations, economic devastation in Europe, rise of USA as world power, and seeds sown for World War II through unresolved tensions and punitive reparations." }
+                    ],
+                    hard: [
+                        { q: "Evaluate the role of Mahatma Gandhi in India's freedom struggle.", ans: "Mahatma Gandhi's role in India's freedom struggle was transformative and multifaceted:\n\n1. Philosophical Foundation: Gandhi introduced Satyagraha (truth-force) and Ahimsa (non-violence) as powerful political tools. These principles distinguished the Indian movement from violent revolutions elsewhere.\n\n2. Mass Mobilization: Unlike previous elite-led movements, Gandhi brought millions of ordinary Indians into the struggle. His simplicity and identification with the poor made him accessible to all.\n\n3. Major Movements: He led the Non-Cooperation Movement (1920-22), Civil Disobedience Movement (1930-34) with the Dandi March, and Quit India Movement (1942), each progressively intensifying pressure on British rule.\n\n4. Social Reform: Gandhi linked political freedom with social reform, working against untouchability, promoting Hindu-Muslim unity, and championing women's participation in the movement.\n\n5. Economic Critique: His emphasis on Swadeshi and Khadi provided an economic alternative to British goods and created self-reliance.\n\n6. Negotiations: Gandhi participated in Round Table Conferences and negotiations, demonstrating that non-violence could be a tool for political dialogue.\n\nCriticism: Some historians argue his approaches sometimes delayed independence, and his positions on various issues were not universally accepted even within the Congress.\n\nOverall, Gandhi transformed a fragmented movement into a unified national struggle, making independence inevitable while setting ethical standards for political action that influenced movements worldwide." }
+                    ]
+                }
+            }
+        };
+
+        // Default question bank for subjects not specifically defined
+        const defaultQuestions = {
+            mcqs: {
+                easy: [
+                    { q: "What is the fundamental concept of this subject?", options: ["Concept A", "Concept B", "Concept C", "Concept D"], ans: "Concept A" },
+                    { q: "Which of the following is a key principle?", options: ["Principle 1", "Principle 2", "Principle 3", "Principle 4"], ans: "Principle 1" }
+                ],
+                medium: [
+                    { q: "How does this concept apply in practice?", options: ["Application A", "Application B", "Application C", "Application D"], ans: "Application A" }
+                ],
+                hard: [
+                    { q: "Analyze the relationship between theory and practice:", options: ["Analysis A", "Analysis B", "Analysis C", "Analysis D"], ans: "Analysis A" }
+                ]
+            },
+            shortQuestions: {
+                easy: [
+                    { q: "Define the basic terminology of this subject.", ans: "The basic terminology refers to the fundamental concepts and vocabulary used in this field of study." }
+                ],
+                medium: [
+                    { q: "Explain the main principles of this topic.", ans: "The main principles involve understanding core concepts and their applications in various contexts." }
+                ],
+                hard: [
+                    { q: "Critically evaluate the theoretical framework.", ans: "The theoretical framework provides a comprehensive understanding of the subject through systematic analysis and evidence-based reasoning." }
+                ]
+            },
+            longQuestions: {
+                easy: [
+                    { q: "Describe the importance of this subject in education.", ans: "This subject plays a crucial role in developing critical thinking skills and understanding the world around us. It provides foundational knowledge that students can build upon throughout their academic careers." }
+                ],
+                medium: [
+                    { q: "Discuss the historical development and modern applications.", ans: "The subject has evolved significantly over time, from early theoretical foundations to modern practical applications. Today, it influences various aspects of daily life and professional fields, making it essential for students to understand both its history and contemporary relevance." }
+                ],
+                hard: [
+                    { q: "Critically analyze the current state and future prospects of this field.", ans: "The field continues to evolve with new discoveries and technological advancements. Current research focuses on innovative applications and addressing contemporary challenges. Future prospects include integration with emerging technologies and interdisciplinary approaches that will shape the next generation of understanding in this domain." }
+                ]
+            }
+        };
+
+        // Initialize particles
+        function initParticles() {
+            const container = document.getElementById('particles');
+            if (!container) return;
+            
+            for (let i = 0; i < 20; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle floating';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 6 + 's';
+                particle.style.animationDuration = (4 + Math.random() * 4) + 's';
+                container.appendChild(particle);
+            }
+        }
+
+        // Scroll animations
+        function initScrollAnimations() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            document.querySelectorAll('[data-animate]').forEach(el => observer.observe(el));
+        }
+
+        // Navigation scroll effect
+        function initNavScroll() {
+            const navbar = document.getElementById('navbar');
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 50) {
+                    navbar.classList.add('shadow-lg');
+                } else {
+                    navbar.classList.remove('shadow-lg');
+                }
+            });
+        }
+
+        // Step navigation
+        function goToStep(step) {
+            if (step === 3) {
+                generatePaper();
+            }
+
+            // Hide all steps
+            document.querySelectorAll('.step-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`step${step}`).classList.remove('hidden');
+
+            // Update indicators
+            for (let i = 1; i <= 3; i++) {
+                const indicator = document.getElementById(`step${i}Indicator`);
+                const line = document.getElementById(`line${i}`);
+                
+                indicator.classList.remove('active', 'completed');
+                if (i < step) {
+                    indicator.classList.add('completed');
+                    if (line) line.classList.add('completed');
+                } else if (i === step) {
+                    indicator.classList.add('active');
+                }
+            }
+
+            currentStep = step;
+        }
+
+        // Difficulty selection
+        function selectDifficulty(diff) {
+            selectedDifficulty = diff;
+            document.querySelectorAll('.difficulty-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            document.getElementById(`diff${diff.charAt(0).toUpperCase() + diff.slice(1)}`).classList.add('selected');
+        }
+
+        // Calculate marks
+        function calculateMarks() {
+            const mcq = parseInt(document.getElementById('mcqCount').value) || 0;
+            const short = parseInt(document.getElementById('shortCount').value) || 0;
+            const long = parseInt(document.getElementById('longCount').value) || 0;
+            const total = (mcq * 1) + (short * 3) + (long * 5);
+            document.getElementById('calculatedMarks').textContent = `${total} marks`;
+        }
+
+        // Generate paper
+        function generatePaper() {
+            document.getElementById('loadingState').classList.remove('hidden');
+            document.getElementById('previewState').classList.add('hidden');
+
+            setTimeout(() => {
+                const subject = document.getElementById('subject').value || 'General';
+                const topics = document.getElementById('topics').value || 'General Topics';
+                const mcqCount = parseInt(document.getElementById('mcqCount').value) || 5;
+                const shortCount = parseInt(document.getElementById('shortCount').value) || 3;
+                const longCount = parseInt(document.getElementById('longCount').value) || 2;
+
+                const bank = questionBanks[subject] || defaultQuestions;
+
+                // Generate MCQs
+                generatedPaper.mcqs = [];
+                const mcqBank = bank.mcqs[selectedDifficulty] || defaultQuestions.mcqs[selectedDifficulty];
+                for (let i = 0; i < mcqCount; i++) {
+                    const q = mcqBank[i % mcqBank.length];
+                    generatedPaper.mcqs.push({
+                        question: q.q,
+                        options: [...q.options],
+                        answer: q.ans
+                    });
+                }
+
+                // Generate Short Questions
+                generatedPaper.shortQuestions = [];
+                const shortBank = bank.shortQuestions[selectedDifficulty] || defaultQuestions.shortQuestions[selectedDifficulty];
+                for (let i = 0; i < shortCount; i++) {
+                    const q = shortBank[i % shortBank.length];
+                    generatedPaper.shortQuestions.push({
+                        question: q.q,
+                        answer: q.ans
+                    });
+                }
+
+                // Generate Long Questions
+                generatedPaper.longQuestions = [];
+                const longBank = bank.longQuestions[selectedDifficulty] || defaultQuestions.longQuestions[selectedDifficulty];
+                for (let i = 0; i < longCount; i++) {
+                    const q = longBank[i % longBank.length];
+                    generatedPaper.longQuestions.push({
+                        question: q.q,
+                        answer: q.ans
+                    });
+                }
+
+                renderPaper();
+                
+                document.getElementById('loadingState').classList.add('hidden');
+                document.getElementById('previewState').classList.remove('hidden');
+            }, 2000);
+        }
+
+        // Render paper
+        function renderPaper() {
+            const schoolName = document.getElementById('schoolName').value || 'Your School Name';
+            const examTitle = document.getElementById('examTitle').value || 'Examination 2024';
+            const subject = document.getElementById('subject').value || 'Subject';
+            const grade = document.getElementById('grade').value || '10';
+            const totalMarks = document.getElementById('totalMarks').value || '80';
+            const timeAllowed = document.getElementById('timeAllowed').value || '3 Hours';
+
+            let html = `
+                <div class="paper-header text-center">
+                    <h1 style="font-size: 24px; font-weight: bold; margin-bottom: 5px;">${schoolName}</h1>
+                    <p style="font-size: 18px; margin-bottom: 10px;">${examTitle}</p>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                        <span>Subject: ${subject}</span>
+                        <span>Class: ${grade}</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <span>Time: ${timeAllowed}</span>
+                        <span>Maximum Marks: ${totalMarks}</span>
+                    </div>
+                </div>
+                <p style="text-align: center; margin-bottom: 20px; font-style: italic;">Note: All questions are compulsory.</p>
+            `;
+
+            // Section A - MCQs
+            if (generatedPaper.mcqs.length > 0) {
+                html += `<div class="section-title">Section A - Multiple Choice Questions (${generatedPaper.mcqs.length} × 1 = ${generatedPaper.mcqs.length} marks)</div>`;
+                generatedPaper.mcqs.forEach((q, i) => {
+                    html += `
+                        <div class="question-item mb-4 cursor-pointer hover:bg-gray-50 p-2 rounded" onclick="editQuestion('mcq', ${i})">
+                            <p style="font-weight: 500;">Q${i + 1}. ${q.question}</p>
+                            <div style="margin-left: 20px; margin-top: 5px;">
+                                ${q.options.map((opt, oi) => `<div style="margin: 3px 0;">(${String.fromCharCode(97 + oi)}) ${opt}</div>`).join('')}
+                            </div>
+                            ${showAnswerKey ? `<p style="color: green; margin-top: 5px;"><strong>Answer:</strong> ${q.answer}</p>` : ''}
+                        </div>
+                    `;
+                });
+            }
+
+            // Section B - Short Questions
+            if (generatedPaper.shortQuestions.length > 0) {
+                html += `<div class="section-title">Section B - Short Answer Questions (${generatedPaper.shortQuestions.length} × 3 = ${generatedPaper.shortQuestions.length * 3} marks)</div>`;
+                html += `<p style="margin-bottom: 15px; font-style: italic;">Answer the following in 50-100 words each.</p>`;
+                generatedPaper.shortQuestions.forEach((q, i) => {
+                    html += `
+                        <div class="question-item mb-4 cursor-pointer hover:bg-gray-50 p-2 rounded" onclick="editQuestion('short', ${i})">
+                            <p style="font-weight: 500;">Q${generatedPaper.mcqs.length + i + 1}. ${q.question} (3 marks)</p>
+                            ${showAnswerKey ? `<p style="color: green; margin-top: 10px;"><strong>Answer:</strong> ${q.answer}</p>` : ''}
+                        </div>
+                    `;
+                });
+            }
+
+            // Section C - Long Questions
+            if (generatedPaper.longQuestions.length > 0) {
+                html += `<div class="section-title">Section C - Long Answer Questions (${generatedPaper.longQuestions.length} × 5 = ${generatedPaper.longQuestions.length * 5} marks)</div>`;
+                html += `<p style="margin-bottom: 15px; font-style: italic;">Answer the following in 200-300 words each.</p>`;
+                generatedPaper.longQuestions.forEach((q, i) => {
+                    html += `
+                        <div class="question-item mb-4 cursor-pointer hover:bg-gray-50 p-2 rounded" onclick="editQuestion('long', ${i})">
+                            <p style="font-weight: 500;">Q${generatedPaper.mcqs.length + generatedPaper.shortQuestions.length + i + 1}. ${q.question} (5 marks)</p>
+                            ${showAnswerKey ? `<p style="color: green; margin-top: 10px;"><strong>Answer:</strong> ${q.answer}</p>` : ''}
+                        </div>
+                    `;
+                });
+            }
+
+            html += `<div style="text-align: center; margin-top: 30px; font-style: italic;">*** End of Paper ***</div>`;
+
+            document.getElementById('paperPreview').innerHTML = html;
+        }
+
+        // Toggle answer key
+        function toggleAnswerKey() {
+            showAnswerKey = !showAnswerKey;
+            const btn = document.getElementById('toggleAnswerBtn');
+            btn.textContent = showAnswerKey ? 'Hide Answers' : 'Show Answers';
+            renderPaper();
+        }
+
+        // Edit question
+        function editQuestion(type, index) {
+            let question;
+            if (type === 'mcq') {
+                question = generatedPaper.mcqs[index];
+                document.getElementById('editOptionsContainer').classList.remove('hidden');
+                document.getElementById('editOptions').innerHTML = question.options.map((opt, i) => `
+                    <input type="text" class="input-field w-full px-3 py-2 rounded mb-2 question-input" value="${opt}" data-option="${i}">
+                `).join('');
+            } else {
+                question = type === 'short' ? generatedPaper.shortQuestions[index] : generatedPaper.longQuestions[index];
+                document.getElementById('editOptionsContainer').classList.add('hidden');
+            }
+
+            document.getElementById('editQuestionType').value = type;
+            document.getElementById('editQuestionIndex').value = index;
+            document.getElementById('editQuestionText').value = question.question;
+            document.getElementById('editAnswer').value = question.answer;
+
+            document.getElementById('editModal').classList.remove('hidden');
+        }
+
+        // Close edit modal
+        function closeEditModal() {
+            document.getElementById('editModal').classList.add('hidden');
+        }
+
+        // Save edited question
+        document.getElementById('editForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const type = document.getElementById('editQuestionType').value;
+            const index = parseInt(document.getElementById('editQuestionIndex').value);
+            const questionText = document.getElementById('editQuestionText').value;
+            const answer = document.getElementById('editAnswer').value;
+
+            if (type === 'mcq') {
+                generatedPaper.mcqs[index].question = questionText;
+                generatedPaper.mcqs[index].answer = answer;
+                const optionInputs = document.querySelectorAll('#editOptions input');
+                optionInputs.forEach((input, i) => {
+                    generatedPaper.mcqs[index].options[i] = input.value;
+                });
+            } else if (type === 'short') {
+                generatedPaper.shortQuestions[index].question = questionText;
+                generatedPaper.shortQuestions[index].answer = answer;
+            } else {
+                generatedPaper.longQuestions[index].question = questionText;
+                generatedPaper.longQuestions[index].answer = answer;
+            }
+
+            renderPaper();
+            closeEditModal();
+        });
+
+        // Download PDF
+        function downloadPDF() {
+            window.print();
+        }
+
+        // Download Word
+        function downloadWord() {
+            const paperContent = document.getElementById('paperPreview').innerText;
+            const blob = new Blob(['\ufeff', paperContent], { type: 'application/msword' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'exam_paper.doc';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // Login modal
+        document.getElementById('loginBtn').addEventListener('click', function() {
+            document.getElementById('loginModal').classList.remove('hidden');
+        });
+
+        function closeLoginModal() {
+            document.getElementById('loginModal').classList.add('hidden');
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            initParticles();
+            initScrollAnimations();
+            initNavScroll();
+            selectDifficulty('medium');
+
+            // Add input listeners for mark calculation
+            ['mcqCount', 'shortCount', 'longCount'].forEach(id => {
+                document.getElementById(id).addEventListener('input', calculateMarks);
+            });
+            calculateMarks();
+        });
+
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
